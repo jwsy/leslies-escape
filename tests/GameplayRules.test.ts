@@ -2,7 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {level1} from '../src/game/levels/level1';
 import {level2} from '../src/game/levels/level2';
 import {level3} from '../src/game/levels/level3';
-import {cameraFollowOffset,chargedJumpMultiplier,chooseSwimTarget,CRUMBLE_DELAY_MS,jumpCanReach,keepTideBelowPlatform,powerJumpUnlocked,recoveryLandingX,recoveryPlayerY,riseTide,SPIKE_PLATFORM_CLEARANCE,swimStep,visibleWaterY,POWER_JUMP_HOLD_DELAY_MS,POWER_JUMP_CHARGE_MS,PLAYER_BODY_RADIUS,PLAYER_FEET_OFFSET} from '../src/game/systems/GameplayRules';
+import {cameraFollowOffset,chargedJumpMultiplier,chooseSwimTarget,CRUMBLE_DELAY_MS,glideFallVelocity,GLIDE_DURATION_MS,jumpCanReach,keepTideBelowPlatform,platformBelow,powerJumpUnlocked,recoveryLandingX,recoveryPlayerY,riseTide,SPIKE_PLATFORM_CLEARANCE,swimStep,visibleWaterY,POWER_JUMP_HOLD_DELAY_MS,POWER_JUMP_CHARGE_MS,PLAYER_BODY_RADIUS,PLAYER_FEET_OFFSET} from '../src/game/systems/GameplayRules';
 const tuning={runSpeed:175,jumpVelocity:-455,gravity:950};
 type JumpResult='miss'|'hazard'|string;
 function simulateArcLanding(level:typeof level2|typeof level3,source:typeof level2.platforms[number],target:typeof level2.platforms[number],startX:number):JumpResult{
@@ -37,4 +37,8 @@ describe('Charged jump and visible tide',()=>{
  it('keeps the actual waterline visible without adding a second camera-relative rise',()=>{expect(visibleWaterY(1120,600,540)).toBe(1044);expect(visibleWaterY(1000,600,540)).toBe(1000);expect(visibleWaterY(800,600,540)).toBe(800);});
  it('holds the sea at least 48 world units below Leslie while she runs on a platform',()=>{const platformY=720;let waterY=1100;for(let frame=0;frame<180*60;frame++){waterY=keepTideBelowPlatform(riseTide(waterY,1000/60,level2.tideSpeed),platformY);}expect(waterY).toBe(platformY+48);expect(waterY-platformY).toBeGreaterThanOrEqual(48);});
  it('frames Leslie low-left so the next ascending platform remains above her and in view',()=>{const offset=cameraFollowOffset(960,540);const playerX=480+offset.x,playerY=270+offset.y;expect(playerX).toBeCloseTo(403.2);expect(playerY).toBeCloseTo(367.2);expect(playerY-75).toBeGreaterThan(80);expect(playerY-75).toBeLessThan(540);});
+});
+describe('Glide Feather landing',()=>{
+ it('keeps the fall slow over open water but restores normal fall speed over a landing ledge',()=>{const ledge={x:300,y:500,width:100};expect(platformBelow([ledge],350,420)).toBe(true);expect(glideFallVelocity(320,true)).toBe(320);expect(platformBelow([ledge],200,420)).toBe(false);expect(glideFallVelocity(320,false)).toBe(190);});
+ it('has a shorter five-second window than the previous seven-second duration',()=>expect(GLIDE_DURATION_MS).toBeLessThan(7000));
 });
