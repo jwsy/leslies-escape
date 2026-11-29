@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import atlas from './leslieFrames.json';
-import { LeslieAnimation, type Movement } from './LeslieAnimation';
+import { facingScaleX, LeslieAnimation, type Movement } from './LeslieAnimation';
 
 const TEXTURE = 'leslie';
 const SCALE = 0.5;
@@ -64,7 +64,7 @@ export class LeslieView {
 
     // Breathe around the soles so a resting bunny keeps her weight on the ledge.
     const breath = !reduced && state === 'idle' ? .018 * Math.sin(age * .0035) : 0;
-    this.bunny.setScale(1 - breath * .35, 1 + breath).setY(-17 * breath);
+    this.bunny.setScale(facingScaleX(motion.swimming) * (1 - breath * .35), 1 + breath).setY(-17 * breath);
 
     const waterLine = motion.waterY - y;
     this.wake.setVisible(state === 'swim' && waterLine < 24).setY(waterLine);

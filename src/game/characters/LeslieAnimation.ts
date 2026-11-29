@@ -8,6 +8,9 @@ export interface Movement {
   swimming: boolean;
 }
 
+/** Leslie faces left while her automatic swim recovery carries her toward shore. */
+export function facingScaleX(swimming: boolean) { return swimming ? -1 : 1; }
+
 // Milliseconds per drawing. Non-looping actions hold their final drawing until
 // the physics or scene event advances them. The run cycle covers one full bound.
 const timing: Record<State, { exposure: number; loop?: boolean; still: number; face: keyof typeof atlas.heads }> = {
