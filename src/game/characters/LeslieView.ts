@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import atlas from './leslieFrames.json';
-import { facingScaleX, LeslieAnimation, type Movement } from './LeslieAnimation';
+import { facingScaleX, LeslieAnimation, powerUpTwirlRotation, type Movement } from './LeslieAnimation';
 
 const TEXTURE = 'leslie';
 const SCALE = 0.5;
@@ -28,6 +28,7 @@ export class LeslieView {
   private readonly glow: Phaser.GameObjects.Image;
   private readonly wake: Phaser.GameObjects.Image;
   private readonly sparkles: Phaser.GameObjects.Image[];
+  private twirlAge = Infinity;
 
   constructor(scene: Phaser.Scene) {
     const part = (frame: number) => scene.make.image({key: TEXTURE, frame}, false)
@@ -50,7 +51,8 @@ export class LeslieView {
   jump() { this.animation.jump(); }
   rescue() { this.animation.rescue(); }
   celebrate() { this.animation.celebrate(); }
-  reset() { this.animation.reset(); }
+  powerUp() { this.twirlAge = 0; }
+  reset() { this.animation.reset(); this.twirlAge = Infinity; }
 
   update(dt: number, motion: Motion) {
     const reduced = this.reducedMotion;
@@ -64,7 +66,9 @@ export class LeslieView {
 
     // Breathe around the soles so a resting bunny keeps her weight on the ledge.
     const breath = !reduced && state === 'idle' ? .018 * Math.sin(age * .0035) : 0;
-    this.bunny.setScale(facingScaleX(motion.swimming) * (1 - breath * .35), 1 + breath).setY(-17 * breath);
+    this.twirlAge += dt;
+    this.bunny.setScale(facingScaleX(motion.swimming) * (1 - breath * .35), 1 + breath)
+      .setY(-17 * breath).setRotation(powerUpTwirlRotation(this.twirlAge, 640, reduced));
 
     const waterLine = motion.waterY - y;
     this.wake.setVisible(state === 'swim' && waterLine < 24).setY(waterLine);

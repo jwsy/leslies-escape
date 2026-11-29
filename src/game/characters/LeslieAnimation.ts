@@ -10,6 +10,12 @@ export interface Movement {
 
 /** Leslie faces left while her automatic swim recovery carries her toward shore. */
 export function facingScaleX(swimming: boolean) { return swimming ? -1 : 1; }
+export function powerUpTwirlRotation(elapsedMs: number, durationMs = 640, reducedMotion = false) {
+  if (reducedMotion || elapsedMs <= 0 || elapsedMs >= durationMs) return 0;
+  const progress = elapsedMs / durationMs;
+  const eased = progress * progress * (3 - 2 * progress);
+  return Math.PI * 2 * eased;
+}
 
 // Milliseconds per drawing. Non-looping actions hold their final drawing until
 // the physics or scene event advances them. The run cycle covers one full bound.

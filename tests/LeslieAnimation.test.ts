@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { facingScaleX, LeslieAnimation } from '../src/game/characters/LeslieAnimation';
+import { facingScaleX, LeslieAnimation, powerUpTwirlRotation } from '../src/game/characters/LeslieAnimation';
 import atlas from '../src/game/characters/leslieFrames.json';
 
 const run = { vx: 175, vy: 0, grounded: true, swimming: false };
@@ -9,6 +9,13 @@ describe('Leslie’s pose timing', () => {
   it('faces Leslie toward her destination during swim recovery, then right again on the path', () => {
     expect(facingScaleX(true)).toBe(-1);
     expect(facingScaleX(false)).toBe(1);
+  });
+
+  it('gives a power-up a complete, eased twirl while preserving reduced-motion settings', () => {
+    expect(powerUpTwirlRotation(0)).toBe(0);
+    expect(powerUpTwirlRotation(320)).toBeCloseTo(Math.PI);
+    expect(powerUpTwirlRotation(640)).toBe(0);
+    expect(powerUpTwirlRotation(320, 640, true)).toBe(0);
   });
 
   it('reads takeoff even with a stale floor flag, holds the apex, and catches the landing', () => {
