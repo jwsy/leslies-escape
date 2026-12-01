@@ -1,8 +1,13 @@
 import {describe,expect,it} from 'vitest';
-import {paradePose,paradeSpriteFrame} from '../src/game/systems/ParadeMotion';
+import {paradePose,paradeSpriteFrame,showFinalParade} from '../src/game/systems/ParadeMotion';
 import atlas from '../src/game/characters/leslieFrames.json';
 
 describe('completion parade',()=>{
+  it('reserves the running flock parade for finishing the final chapter',()=>{
+    expect(showFinalParade(1)).toBe(false);
+    expect(showFinalParade(2)).toBe(false);
+    expect(showFinalParade(3)).toBe(true);
+  });
   it('runs right, turns around at the edge, and returns left',()=>{
     expect(paradePose(0)).toEqual({xPercent:9,facing:1});
     expect(paradePose(1800)).toEqual({xPercent:50,facing:1});

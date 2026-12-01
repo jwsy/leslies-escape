@@ -2,6 +2,7 @@ import atlas from '../characters/leslieFrames.json';
 
 export interface ParadePose { xPercent:number; facing:1|-1; }
 export interface ParadeSpriteFrame { bodyFrame:number; headFrame:number; x:number; y:number; angle:number; }
+export function showFinalParade(levelId:number){return levelId>=3;}
 
 /** Completion portraits compose the separate head artwork over each body pose. */
 export function paradeSpriteFrame(index:number):ParadeSpriteFrame {

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import atlas from '../characters/leslieFrames.json';
-import { paradePose, paradeSpriteFrame } from '../systems/ParadeMotion';
+import { paradePose, paradeSpriteFrame, showFinalParade } from '../systems/ParadeMotion';
 
 const BIRD_COLORS=['#f2a7a0','#91c6dd','#d9a9d7','#f2c46c','#9dcead','#f5b7d0','#a8d0ce','#c4afe2'];
 
@@ -13,6 +13,7 @@ export class CompleteScene extends Phaser.Scene {
   private frameClock=0;
   private frameIndex=0;
   private reducedMotion=false;
+  private paradeEnabled=false;
 
   constructor(){super('complete')}
 
@@ -22,8 +23,10 @@ export class CompleteScene extends Phaser.Scene {
     document.getElementById('next-level')?.classList.toggle('hidden',data.levelId>=3);
     document.getElementById('replay')!.textContent=data.levelId>=3?'Play Again':'Replay This Level';
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduced-motion');
-    this.parade=document.getElementById('parade-group');
-    this.bunny=document.getElementById('parade-bunny');
+    this.paradeEnabled=showFinalParade(data.levelId);
+    document.getElementById('completion-parade')?.classList.toggle('hidden',!this.paradeEnabled);
+    this.parade=this.paradeEnabled?document.getElementById('parade-group'):null;
+    this.bunny=this.paradeEnabled?document.getElementById('parade-bunny'):null;
     this.body=document.getElementById('parade-body');
     this.head=document.getElementById('parade-head');
     const flock=document.getElementById('parade-flock')!;
@@ -31,7 +34,7 @@ export class CompleteScene extends Phaser.Scene {
     flock.replaceChildren();
     confetti.replaceChildren();
     const birdCount=Math.max(0,Math.min(data.count,12));
-    for(let i=0;i<birdCount;i++){
+    for(let i=0;this.paradeEnabled&&i<birdCount;i++){
       const bird=document.createElement('span');bird.className='parade-bird';
       bird.style.left=`${4+i*22}px`;bird.style.top=`${i%2===0?13:32}px`;bird.style.setProperty('--bird-color',BIRD_COLORS[i%BIRD_COLORS.length]!);
       bird.setAttribute('aria-hidden','true');
@@ -72,7 +75,7 @@ export class CompleteScene extends Phaser.Scene {
   }
 
   update(_time:number,delta:number){
-    if(!this.parade)return;
+    if(!this.paradeEnabled||!this.parade)return;
     if(this.reducedMotion){this.parade.style.left='50%';this.parade.style.transform='translateX(-50%)';return;}
     this.elapsed+=delta;this.frameClock+=delta;
     const pose=paradePose(this.elapsed);
