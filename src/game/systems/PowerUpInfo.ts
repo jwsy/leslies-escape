@@ -7,4 +7,5 @@ export const POWER_UP_INFO:Record<PowerKind,{icon:string;title:string;descriptio
  call:{icon:'🎵',title:'Bird Call',description:'Nearby sleepy birds wake up and join your flock.'},
  calm:{icon:'🌊',title:'Tide Calm',description:'The rising sea slows down for a little while.'},
  rush:{icon:'💨',title:'Wing Rush',description:'Leslie gets a short burst of speed to help chain jumps.'},
+ doubleJump:{icon:'🌼',title:'Double Bloom',description:'Tap once more while Leslie is in the air to make a second jump. Save this extra hop for a long gap in The Sanctuary.'},
 };
