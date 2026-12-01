@@ -29,5 +29,7 @@ export const PLAYER_BODY_OFFSET_Y=5;
 // The hidden Phaser sprite uses the 32×32 missing texture with center origin.
 export const PLAYER_FEET_OFFSET=PLAYER_BODY_OFFSET_Y+PLAYER_BODY_RADIUS*2-16;
 export const CRUMBLE_DELAY_MS=2200;
+export const FLOCK_CELEBRATION_MS=1050;
+export function flockCelebrating(now:number,until:number){return now<until;}
 export function recoveryPlayerY(platformY:number){return platformY-PLAYER_FEET_OFFSET;}
 export function chargedJumpMultiplier(heldMs:number,maxHoldMs=POWER_JUMP_CHARGE_MS,maxMultiplier=1.48,holdDelayMs=POWER_JUMP_HOLD_DELAY_MS){return 1+(maxMultiplier-1)*Math.max(0,Math.min(1,(heldMs-holdDelayMs)/maxHoldMs));}
