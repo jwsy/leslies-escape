@@ -1,12 +1,14 @@
 import Phaser from 'phaser';
 import atlas from '../characters/leslieFrames.json';
-import { paradePose } from '../systems/ParadeMotion';
+import { paradePose, paradeSpriteFrame } from '../systems/ParadeMotion';
 
 const BIRD_COLORS=['#f2a7a0','#91c6dd','#d9a9d7','#f2c46c','#9dcead','#f5b7d0','#a8d0ce','#c4afe2'];
 
 export class CompleteScene extends Phaser.Scene {
   private parade:HTMLElement|null=null;
   private bunny:HTMLElement|null=null;
+  private body:HTMLElement|null=null;
+  private head:HTMLElement|null=null;
   private elapsed=0;
   private frameClock=0;
   private frameIndex=0;
@@ -22,6 +24,8 @@ export class CompleteScene extends Phaser.Scene {
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduced-motion');
     this.parade=document.getElementById('parade-group');
     this.bunny=document.getElementById('parade-bunny');
+    this.body=document.getElementById('parade-body');
+    this.head=document.getElementById('parade-head');
     const flock=document.getElementById('parade-flock')!;
     const confetti=document.getElementById('completion-confetti')!;
     flock.replaceChildren();
@@ -36,9 +40,9 @@ export class CompleteScene extends Phaser.Scene {
     }
     if(this.bunny){
       const displayCell=76;
-      this.bunny.style.width=`${displayCell}px`;this.bunny.style.height=`${displayCell}px`;
-      this.bunny.style.backgroundImage=`url("${import.meta.env.BASE_URL}sprites/leslie.png")`;
-      this.bunny.style.backgroundSize=`${displayCell*8}px ${displayCell*7}px`;
+      const spriteUrl=`url("${import.meta.env.BASE_URL}sprites/leslie.png")`;
+      this.bunny.style.width='1px';this.bunny.style.height='1px';
+      for(const part of [this.body,this.head])if(part){part.style.width=`${displayCell}px`;part.style.height=`${displayCell}px`;part.style.backgroundImage=spriteUrl;part.style.backgroundSize=`${displayCell*8}px ${displayCell*7}px`;}
       this.setRunFrame(0);
     }
     if(!this.reducedMotion){
@@ -57,10 +61,14 @@ export class CompleteScene extends Phaser.Scene {
   }
 
   private setRunFrame(index:number){
-    if(!this.bunny)return;
-    const frame=atlas.poses.run[index%atlas.poses.run.length]!.frame;
-    const cell=76;
-    this.bunny.style.backgroundPosition=`${-(frame%8)*cell}px ${-Math.floor(frame/8)*cell}px`;
+    if(!this.body||!this.head)return;
+    const frame=paradeSpriteFrame(index);
+    const cell=76,scale=cell/atlas.cell;
+    this.body.style.backgroundPosition=`${-(frame.bodyFrame%8)*cell}px ${-Math.floor(frame.bodyFrame/8)*cell}px`;
+    this.head.style.backgroundPosition=`${-(frame.headFrame%8)*cell}px ${-Math.floor(frame.headFrame/8)*cell}px`;
+    this.head.style.left=`${frame.x*scale-cell/2}px`;
+    this.head.style.top=`${frame.y*scale-cell*.625}px`;
+    this.head.style.transform=`rotate(${frame.angle}deg)`;
   }
 
   update(_time:number,delta:number){

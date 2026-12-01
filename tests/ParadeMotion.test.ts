@@ -1,5 +1,6 @@
 import {describe,expect,it} from 'vitest';
-import {paradePose} from '../src/game/systems/ParadeMotion';
+import {paradePose,paradeSpriteFrame} from '../src/game/systems/ParadeMotion';
+import atlas from '../src/game/characters/leslieFrames.json';
 
 describe('completion parade',()=>{
   it('runs right, turns around at the edge, and returns left',()=>{
@@ -11,5 +12,12 @@ describe('completion parade',()=>{
   it('loops into another rightward run after the round trip',()=>{
     expect(paradePose(7200)).toEqual({xPercent:9,facing:1});
     expect(paradePose(8100).facing).toBe(1);
+  });
+  it('composes Leslie’s separate happy face over every body-only run frame',()=>{
+    for(let i=0;i<atlas.poses.run.length;i++){
+      const frame=paradeSpriteFrame(i);
+      expect(frame.bodyFrame).toBe(atlas.poses.run[i]!.frame);
+      expect(frame.headFrame).toBe(atlas.heads.happy);
+    }
   });
 });
