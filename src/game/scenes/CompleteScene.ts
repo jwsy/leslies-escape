@@ -24,6 +24,7 @@ export class CompleteScene extends Phaser.Scene {
     document.getElementById('replay')!.textContent=data.levelId>=3?'Play Again':'Replay This Level';
     this.reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduced-motion');
     this.paradeEnabled=showFinalParade(data.levelId);
+    document.getElementById('complete')?.classList.toggle('complete--finale',this.paradeEnabled);
     document.getElementById('completion-parade')?.classList.toggle('hidden',!this.paradeEnabled);
     this.parade=this.paradeEnabled?document.getElementById('parade-group'):null;
     this.bunny=this.paradeEnabled?document.getElementById('parade-bunny'):null;
