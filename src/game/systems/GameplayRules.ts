@@ -4,6 +4,8 @@ export interface JumpTuning{runSpeed:number;jumpVelocity:number;gravity:number;}
 export function landingTimeForRise(rise:number,t:JumpTuning){const a=t.gravity/2,b=t.jumpVelocity,c=rise;const disc=b*b-4*a*c;if(disc<0)return null;const descending=(-b+Math.sqrt(disc))/(2*a);return descending>0?descending:null;}
 export function jumpCanReach(source:PlatformDef,target:PlatformDef,t:JumpTuning){const rise=source.y-target.y,flight=landingTimeForRise(rise,t);if(flight===null||rise<0)return false;const gap=Math.max(0,target.x-(source.x+source.width));return gap<=t.runSpeed*flight+14;}
 export function riseTide(y:number,dtMs:number,speed:number,calm=false){return y-speed*dtMs/1000*(calm?.45:1);}
+/** Advance without ever making the sea recede, and keep it under the guarded platform. */
+export function advanceTideBelowPlatform(waterY:number,dtMs:number,speed:number,platformY:number,calm=false,clearance=48){const risen=riseTide(waterY,dtMs,speed,calm);return Math.min(waterY,Math.max(risen,platformY+clearance));}
 /** Only slow a Glide Feather fall when there is no ledge in the bunny's landing path. */
 export function platformBelow(platforms:Pick<PlatformDef,'x'|'y'|'width'>[],x:number,feetY:number,bodyRadius=14,tolerance=32){return platforms.some(p=>x+bodyRadius>=p.x&&x-bodyRadius<=p.x+p.width&&p.y>=feetY-tolerance);}
 export function glideFallVelocity(fallVelocity:number,hasPlatformBelow:boolean,maxFallSpeed=190){return hasPlatformBelow?fallVelocity:Math.min(fallVelocity,maxFallSpeed);}
@@ -17,6 +19,8 @@ export function swimStep(x:number,targetX:number,speed:number,dtMs:number){retur
 export function recoveryLandingX(platform:PlatformDef,inset=24){return platform.x+Math.min(inset,platform.width/3);}
 /** Keep the real tide horizon visible at the bottom only while its world surface is outside the camera. */
 export function visibleWaterY(waterY:number,cameraY:number,viewHeight:number,bottomMargin=96){return Math.min(waterY,cameraY+viewHeight-bottomMargin);}
+/** Keep the camera-pinned water horizon below the current or next landing ledge. */
+export function visibleWaterBelowPlatform(waterY:number,cameraY:number,viewHeight:number,platformY:number,bottomMargin=96,clearance=48){return Math.max(visibleWaterY(waterY,cameraY,viewHeight,bottomMargin),platformY+clearance);}
 /** Offset Phaser's follow target so Leslie sits low-left with room to see the next ledge. */
 export function cameraFollowOffset(width:number,height:number,focusX=.42,focusY=.68){return{x:width*focusX-width/2,y:height*focusY-height/2};}
 /** Five rescues unlock a charged jump; a short hold is still a normal hop. */
