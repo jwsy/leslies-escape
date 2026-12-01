@@ -23,6 +23,8 @@ export function cameraFollowOffset(width:number,height:number,focusX=.42,focusY=
 export function powerJumpUnlocked(rescuedCount:number){return rescuedCount>=5;}
 export const POWER_JUMP_HOLD_DELAY_MS=300;
 export const POWER_JUMP_CHARGE_MS=1400;
+export const DOUBLE_JUMP_RESCUE_UNLOCK=8;
+export function doubleJumpUnlocked(rescuedCount:number){return rescuedCount>=DOUBLE_JUMP_RESCUE_UNLOCK;}
 export const SPIKE_PLATFORM_CLEARANCE=96;
 export const PLAYER_BODY_RADIUS=14;
 export const PLAYER_BODY_OFFSET_Y=5;
